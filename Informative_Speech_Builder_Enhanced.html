@@ -816,7 +816,7 @@
             <h3 class="text-lg font-semibold mb-2"></h3>
             <textarea class="w-full h-24 p-2 border rounded"></textarea>
             <button class="suggestBtn mt-2 py-1 px-3 bg-purple-300 text-purple-800 rounded">Generate Suggestion</button>
-            <p class="suggestDisplay mt-1 italic text-gray-700"></p>
+            <p class="suggestDisplay mt-1 italic text-gray-700" aria-live="polite"></p>
           `;
           detailDiv.querySelector('h3').textContent = title;
           const detailText = detailDiv.querySelector('textarea');
@@ -1154,7 +1154,7 @@
       function scheduleSave() {
         if (restoring) return;
         clearTimeout(saveTimer);
-        saveTimer = setTimeout(saveNow, 400);
+        saveTimer = setTimeout(() => { saveTimer = null; saveNow(); }, 400);
       }
       function saveNow() {
         const store = storage();
@@ -1168,6 +1168,16 @@
           status.textContent = 'Could not save. Use Download to keep your work.';
         }
       }
+      // Flush any pending save when the page is hidden or closed
+      let resetting = false;
+      function flushSave() {
+        if (resetting || restoring || !saveTimer) return;
+        clearTimeout(saveTimer);
+        saveTimer = null;
+        saveNow();
+      }
+      window.addEventListener('pagehide', flushSave);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
       document.addEventListener('input', scheduleSave);
       document.addEventListener('change', scheduleSave);
       document.addEventListener('click', e => { if (e.target.closest('button')) scheduleSave(); });
@@ -1301,6 +1311,9 @@
 
       document.getElementById('resetBtn').addEventListener('click', () => {
         if (!window.confirm('Start over? This clears everything saved in this browser for the speech builder.')) return;
+        resetting = true;
+        clearTimeout(saveTimer);
+        saveTimer = null;
         const store = storage();
         if (store) store.removeItem(STORE_KEY);
         location.reload();
