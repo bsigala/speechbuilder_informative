@@ -779,7 +779,7 @@
       const transitionDrafts = [];
       function buildDetails() {
         detailsContainer.innerHTML = '';
-        const sections = outlineContainer.querySelectorAll('div > input[type="text"]');
+        const sections = outlineContainer.querySelectorAll(':scope > div > input[type="text"]');
         sections.forEach((sectionInput, index) => {
           const title = sectionInput.value || `Section ${index + 1}`;
           const detailDiv = document.createElement('div');
@@ -849,7 +849,7 @@
       });
       function buildTransitions() {
         transitionsContainer.innerHTML = '';
-        const sectionTitles = outlineContainer.querySelectorAll('div > input[type="text"]');
+        const sectionTitles = outlineContainer.querySelectorAll(':scope > div > input[type="text"]');
         sectionTitles.forEach((inputEl, idx) => {
           if (idx < sectionTitles.length - 1) {
             const transitionDiv = document.createElement('div');
@@ -1193,6 +1193,29 @@
       // Announce prompt and tip text to screen readers
       document.querySelectorAll('[id$="Display"]').forEach(el => el.setAttribute('aria-live', 'polite'));
 
+      const CHECK_NAMES = ['Clear transitions', 'Eye contact', 'Gestures', 'Vocal variety'];
+      const SEGMENT_NAMES = { hook: 'Introduction', main1: 'Main Point 1', main2: 'Main Point 2', main3: 'Main Point 3', transition: 'Transitions', conclusion: 'Conclusion' };
+      function practiceLines(st) {
+        const out = [];
+        st.reflections.forEach((r, i) => {
+          const checked = CHECK_NAMES.filter((_, j) => r.checks[j]);
+          out.push(`Reflection ${i + 1}: ${r.text || '(blank)'}${checked.length ? ' [Worked on: ' + checked.join(', ') + ']' : ''}`);
+        });
+        const segs = Object.keys(SEGMENT_NAMES).map(k => `${SEGMENT_NAMES[k]} ${st.segments[k] || 0}`);
+        out.push('Segment practice: ' + segs.join(', '));
+        return out;
+      }
+      function rubricLines(st) {
+        const rows = Array.from(document.querySelectorAll('#step8 tbody tr'));
+        const out = rows.map((row, i) => {
+          const inp = row.querySelector('input');
+          return `${row.querySelector('td').textContent.trim()}: ${st.rubric[i] || '-'} / ${inp ? inp.max : ''}`;
+        });
+        const sum = st.rubric.reduce((a, v) => a + (parseFloat(v) || 0), 0);
+        out.push(`Total: ${sum} / 100`);
+        return out;
+      }
+
       // Plain-text summary used by Download and Print
       function summarize() {
         const st = collectState();
@@ -1224,6 +1247,10 @@
           .forEach(c => lines.push(c));
         lines.push('');
         lines.push(`PRACTICE: ${st.practiceCount} full run-throughs logged. Confidence: ${st.confidence || '-'} / 10`);
+        practiceLines(st).forEach(l => lines.push(l));
+        lines.push('');
+        lines.push('SELF-ASSESSMENT');
+        rubricLines(st).forEach(l => lines.push(l));
         return { st, titles, text: lines.join('\n') };
       }
 
@@ -1263,6 +1290,11 @@
           .map(([a, t, d, u]) => [a, t ? `"${t}."` : '', d, u].filter(Boolean).join(' '))
           .sort((x, y) => x.localeCompare(y))
           .forEach(c => add('p', c, 'cite'));
+        add('h2', 'Practice');
+        add('p', `${st.practiceCount} full run-throughs logged. Confidence: ${st.confidence || '-'} / 10`);
+        practiceLines(st).forEach(l => add('p', l));
+        add('h2', 'Self-Assessment');
+        rubricLines(st).forEach(l => add('p', l));
       }
       window.addEventListener('beforeprint', buildPrintView);
       document.getElementById('printBtn').addEventListener('click', () => { buildPrintView(); window.print(); });
