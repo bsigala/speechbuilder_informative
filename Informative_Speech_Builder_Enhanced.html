@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informative Speech Builder</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      .step-content { display: none; }
+      .step-content.active { display: block; }
+      .list-container { margin-top: 1rem; }
+      .list-item { display: flex; align-items: center; margin-bottom: 0.5rem; }
+      .list-item input { flex-grow: 1; }
+      .list-item button { margin-left: 0.5rem; }
+      .star { font-size: 1.5rem; color: gray; }
+      .star.active { color: gold; }
+    
+      #printView { display: none; }
+      .step-btn:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+        outline: 3px solid #7c3aed; outline-offset: 2px;
+      }
+      @media print {
+        body { background: #fff !important; }
+        body > div > *:not(#printView) { display: none !important; }
+        #printView { display: block !important; font-family: Georgia, serif; color: #000; }
+        #printView h1 { font-size: 20pt; margin-bottom: 4pt; }
+        #printView h2 { font-size: 14pt; margin: 14pt 0 4pt; border-bottom: 1px solid #999; }
+        #printView p, #printView li { font-size: 11pt; line-height: 1.5; white-space: pre-wrap; }
+        #printView .cite { padding-left: 0.5in; text-indent: -0.5in; }
+      }
+    </style>
+</head>
+  <body class="bg-gray-50 font-sans leading-relaxed">
+    <div class="max-w-4xl mx-auto p-6">
+      <header class="mb-8 text-center">
+        <h1 class="text-3xl font-bold mb-2">Informative Speech Builder</h1>
+        <!-- Student & Topic selection -->
+        <div class="mb-4 text-left space-y-3">
+          <div>
+            <label for="topicInput" class="block mb-1 font-semibold text-gray-700">My speech topic</label>
+            <input id="topicInput" type="text" class="w-full p-2 border rounded" placeholder="Type your topic, for example: How bees communicate" autocomplete="off">
+          </div>
+          <div>
+            <label for="topicIdeaSelect" class="block mb-1 font-semibold text-gray-700">Need ideas? Browse sample topics (optional)</label>
+            <select id="topicIdeaSelect" class="w-full p-2 border rounded">
+              <option value="">Choose a sample topic to load facts, research ideas and an outline...</option>
+            </select>
+          </div>
+        </div>
+        <p id="tagline" class="text-gray-600">Write, research, organize, and rehearse your speech—all with personalized prompts, creative suggestions, and dynamic practice tools.</p>
+      </header>
+
+      <!-- Progress bar -->
+      <div class="flex items-center mb-8">
+        <div class="flex-1 h-2 bg-gray-300 rounded" role="progressbar" aria-label="Step progress" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1" id="progressTrack">
+          <div id="progressBar" class="h-full bg-purple-500 rounded transition-all" style="width: 14.2857%;"></div>
+        </div>
+        <span id="progressText" class="ml-3 text-sm text-gray-600">1 / 8</span>
+      </div>
+
+      <!-- Save, print and export tools -->
+      <div id="toolbar" class="flex flex-wrap items-center gap-2 mb-6 text-sm">
+        <button type="button" id="printBtn" class="py-2 px-3 bg-white border border-purple-400 text-purple-800 rounded">🖨️ Print or save as PDF</button>
+        <button type="button" id="downloadBtn" class="py-2 px-3 bg-white border border-purple-400 text-purple-800 rounded">⬇️ Download my work (.txt)</button>
+        <button type="button" id="resetBtn" class="py-2 px-3 bg-white border border-gray-300 text-gray-700 rounded">Start over</button>
+        <span id="saveStatus" class="text-gray-600 ml-auto" role="status" aria-live="polite">Your work saves automatically in this browser.</span>
+      </div>
+      <div id="printView" aria-hidden="true"></div>
+
+      <!-- Navigation buttons for steps -->
+      <nav aria-label="Speech builder steps" class="mb-6 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 text-sm font-medium">
+        <button data-step="1" class="step-btn w-full py-2 px-4 rounded shadow bg-gray-100 text-gray-700">1. My Story</button>
+        <button data-step="2" class="step-btn w-full py-2 px-4 rounded shadow bg-gray-100 text-gray-700">2. Research</button>
+        <button data-step="3" class="step-btn w-full py-2 px-4 rounded shadow bg-purple-100 text-purple-700">3. Outline</button>
+        <button data-step="4" class="step-btn w-full py-2 px-4 rounded shadow bg-gray-100 text-gray-700">4. Details</button>
+        <button data-step="5" class="step-btn w-full py-2 px-4 rounded shadow bg-gray-100 text-gray-700">5. Transitions</button>
+        <button data-step="6" class="step-btn w-full py-2 px-4 rounded shadow bg-gray-100 text-gray-700">6. Works Cited</button>
+        <button data-step="7" class="step-btn w-full py-2 px-4 rounded shadow bg-gray-100 text-gray-700">7. Practice</button>
+        <button data-step="8" class="step-btn w-full py-2 px-4 rounded shadow bg-gray-100 text-gray-700">8. Evaluation &amp; Rubric</button>
+      </nav>
+
+      <!-- Step 1: My Story -->
+      <section id="step1" class="step-content">
+        <h2 class="text-2xl font-semibold mb-4">Step&nbsp;1: My Story</h2>
+        <p class="mb-3">Start by connecting with your audience. Use this section to write about your personal relationship with your chosen topic. What emotions or experiences does it evoke? How does it relate to your journey?</p>
+        <textarea id="storyInput" aria-label="My story" class="w-full h-40 p-3 border rounded" placeholder="Write your story here..."></textarea>
+        <div class="mt-4">
+          <button id="storyPromptBtn" class="py-2 px-4 bg-purple-500 text-white rounded">Generate a Writing Prompt</button>
+          <p id="storyPromptDisplay" class="mt-2 italic text-gray-700"></p>
+        </div>
+        <p class="mt-4 text-sm text-gray-600">
+          Helpful facts to inspire you:
+        </p>
+        <ul id="factList" class="list-disc ml-6 mt-1">
+          <!-- facts will be injected dynamically -->
+        </ul>
+      </section>
+
+      <!-- Step 2: Research -->
+      <section id="step2" class="step-content">
+        <h2 class="text-2xl font-semibold mb-4">Step&nbsp;2: Research &amp; Sources</h2>
+        <p class="mb-3">Good research strengthens your credibility. Use the form below to log each source you find. Click "Add Source" to add more entries. You can also generate random research ideas tailored to your topic.</p>
+        <div id="sources" class="list-container"></div>
+        <div class="flex items-center space-x-2 mt-2">
+          <button id="addSourceBtn" class="py-2 px-4 bg-purple-500 text-white rounded">Add Source</button>
+          <button id="researchPromptBtn" class="py-2 px-4 bg-purple-300 text-purple-800 rounded">Generate Research Idea</button>
+        </div>
+        <p id="researchPromptDisplay" class="mt-2 italic text-gray-700"></p>
+        <p class="mt-4 text-sm text-gray-600">Suggested research topics:
+        </p>
+        <ul id="researchSuggestions" class="list-disc ml-6 mt-1">
+          <!-- suggestions inserted here -->
+        </ul>
+      </section>
+
+      <!-- Step 3: Outline -->
+      <section id="step3" class="step-content active">
+        <h2 class="text-2xl font-semibold mb-4">Step&nbsp;3: Outline Skeleton</h2>
+        <p class="mb-3">Draft the backbone of your speech. Add main points and subpoints using the buttons below. You can also request structural suggestions based on your topic.</p>
+        <div id="outline" class="border p-4 bg-white rounded shadow list-container"></div>
+        <div class="flex items-center space-x-2 mt-3">
+          <button id="addSectionBtn" class="py-2 px-4 bg-purple-500 text-white rounded">Add Main Point</button>
+          <button id="outlineSuggestionBtn" class="py-2 px-4 bg-purple-300 text-purple-800 rounded">Need Outline Ideas?</button>
+        </div>
+        <p id="outlineSuggestionDisplay" class="mt-2 italic text-gray-700"></p>
+        <p class="mt-4 text-sm text-gray-600" id="outlineHint">Remember: each main point should be distinct but balanced. Typical divisions include history, mechanism, and impact.</p>
+      </section>
+
+      <!-- Step 4: Details -->
+      <section id="step4" class="step-content">
+        <h2 class="text-2xl font-semibold mb-4">Step&nbsp;4: Fill in Details</h2>
+        <p class="mb-3">Write a paragraph or two for each section of your speech. You can request content suggestions tailored to each section.</p>
+        <div id="details" class="space-y-6"></div>
+      </section>
+
+      <!-- Step 5: Transitions -->
+      <section id="step5" class="step-content">
+        <h2 class="text-2xl font-semibold mb-4">Step&nbsp;5: Transitions &amp; Flow</h2>
+        <p class="mb-3">Transitions help your audience navigate your speech. Write transitions for each pair of sections. Need help? Generate a transitional phrase using the button below.</p>
+        <div id="transitions" class="space-y-4"></div>
+        <button id="transitionPromptBtn" class="py-2 px-4 bg-purple-500 text-white rounded mt-2">Generate Transition Prompt</button>
+        <p id="transitionPromptDisplay" class="mt-2 italic text-gray-700"></p>
+        <p class="mt-4 text-sm text-gray-600">Use signal words like "first," "next," and "finally" to guide listeners.</p>
+      </section>
+
+      <!-- Step 6: Works Cited -->
+      <section id="step6" class="step-content">
+        <h2 class="text-2xl font-semibold mb-4">Step&nbsp;6: Works Cited</h2>
+        <p class="mb-3">Add your citations below. Include author, title, date, and URL. You can also request a citation tip. Your entries will appear in MLA style with hanging indents.</p>
+        <div id="citations" class="space-y-4"></div>
+        <div class="flex items-center space-x-2 mt-3">
+          <button id="addCitationBtn" class="py-2 px-4 bg-purple-500 text-white rounded">Add Citation</button>
+          <button id="citationTipBtn" class="py-2 px-4 bg-purple-300 text-purple-800 rounded">Need a Citation Tip?</button>
+        </div>
+        <p id="citationTipDisplay" class="mt-2 italic text-gray-700"></p>
+      </section>
+
+      <!-- Step 7: Practice -->
+      <section id="step7" class="step-content">
+        <h2 class="text-2xl font-semibold mb-4">Step&nbsp;7: Practice &amp; Performance</h2>
+        <p class="mb-3">Rehearsal turns theory into performance. Use the tools below to gamify your practice, reflect on progress, and manage nerves. Collect stars for each rehearsal and try random challenges!</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Practice tracker with stars -->
+          <div class="border p-4 rounded bg-white shadow">
+            <h3 class="text-lg font-semibold mb-2">Practice Tracker</h3>
+            <p>Click "Practice" after each rehearsal. Earn a star for each practice session and see your progress visually.</p>
+            <div class="flex items-center mt-3 space-x-4">
+              <button id="practiceBtn" class="bg-purple-500 hover:bg-purple-600 text-white py-2 px-4 rounded">Practice</button>
+              <span id="practiceCount" class="text-xl font-bold">0</span> / 5
+              <div id="stars" class="flex space-x-1"></div>
+            </div>
+            <div class="mt-4 h-4 bg-gray-200 rounded">
+              <div id="practiceBar" class="h-full bg-purple-500 rounded" style="width: 0%"></div>
+            </div>
+            <button id="challengeBtn" class="mt-4 py-2 px-4 bg-purple-300 text-purple-800 rounded">Get Practice Challenge</button>
+            <p id="challengeDisplay" class="mt-2 italic text-gray-700"></p>
+          </div>
+          <!-- Reflection notes -->
+          <div class="border p-4 rounded bg-white shadow">
+            <h3 class="text-lg font-semibold mb-2">Reflection &amp; Growth</h3>
+            <p class="mb-2">After each practice, reflect on what you improved and what to work on. You can also track key elements like eye contact, gestures, and vocal variety.</p>
+            <div id="reflections" class="space-y-4"></div>
+          </div>
+        </div>
+        <!-- Additional practice tools -->
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Confidence meter -->
+          <div class="border p-4 rounded bg-white shadow">
+            <h3 class="text-lg font-semibold mb-2">Confidence Meter</h3>
+            <p>Rate your confidence from 1 (low) to 10 (high) after each rehearsal and see your growth over time.</p>
+            <div class="flex items-center mt-3 space-x-4">
+              <input id="confidenceInput" aria-label="Confidence from 1 to 10" type="number" min="1" max="10" class="w-20 p-2 border rounded" placeholder="5">
+              <button id="setConfidenceBtn" class="py-2 px-4 bg-purple-500 text-white rounded">Set</button>
+            </div>
+            <p id="confidenceDisplay" class="mt-2 text-lg font-semibold"></p>
+          </div>
+          <!-- Breathing exercise & tips -->
+          <div class="border p-4 rounded bg-white shadow">
+            <h3 class="text-lg font-semibold mb-2">Breathing &amp; Humor</h3>
+            <p class="mb-2">Take a moment to breathe, relax, and smile. Click the button to start a breathing exercise. Read a fun tip to lighten your mood.</p>
+            <button id="breathingBtn" class="py-2 px-4 bg-purple-500 text-white rounded">Breathing Exercise</button>
+            <p id="breathingDisplay" class="mt-2 italic text-gray-700"></p>
+            <p class="mt-4 text-sm text-gray-500">Fun fact: this tool works for any topic—just like a smile works wonders before your speech!</p>
+          </div>
+        </div>
+        <!-- Segment practice for speech parts -->
+        <div class="mt-6 border p-4 rounded bg-white shadow">
+          <h3 class="text-lg font-semibold mb-2">Segment Practice</h3>
+          <p>Select a part of your speech to rehearse separately. After practicing that segment aloud, click the button to log your progress and view a helpful tip. Practicing in smaller chunks builds confidence and smooths out the entire speech.</p>
+          <div class="mt-3">
+            <label for="segmentSelect" class="block mb-2 font-medium">Choose a segment:</label>
+            <select id="segmentSelect" class="w-full p-2 border rounded">
+              <option value="hook">Introduction &amp; Attention Getter</option>
+              <option value="main1">Main Point 1</option>
+              <option value="main2">Main Point 2</option>
+              <option value="main3">Main Point 3</option>
+              <option value="transition">Transitions</option>
+              <option value="conclusion">Conclusion &amp; Closer</option>
+            </select>
+            <button id="segmentPracticeBtn" class="mt-3 py-2 px-4 bg-purple-500 text-white rounded">Practice Selected Segment</button>
+          </div>
+          <div id="segmentProgress" class="mt-4 space-y-2"></div>
+          <p id="segmentTipDisplay" class="mt-2 italic text-gray-700"></p>
+        </div>
+      </section>
+
+      <!-- Step 8: Evaluation & Feedback -->
+      <section id="step8" class="step-content">
+        <h2 class="text-2xl font-semibold mb-4">Step&nbsp;8: Evaluation &amp; Feedback</h2>
+        <p class="mb-3">Use this rubric to reflect on your speech and understand how it will be assessed. Scores focus on preparation, effort, and audience engagement—not perfection. Mistakes are part of learning; what matters is how you recover and move forward.</p>
+        <div class="overflow-auto">
+          <table class="w-full text-sm border bg-white rounded shadow">
+            <thead class="bg-gray-200">
+              <tr><th class="p-2 text-left">Category</th><th class="p-2 text-left">Description &amp; Tips</th><th class="p-2 text-center">Score</th></tr>
+            </thead>
+            <tbody>
+              <tr class="border-t">
+                <td class="p-2 font-semibold">Introduction &amp; Attention&nbsp;Getter</td>
+                <td class="p-2">Open with a vivid scene, question, or personal connection. Tell us why this topic matters to you and your audience.</td>
+                <td class="p-2 text-center"><input type="number" min="0" max="20" class="w-20 p-1 border rounded"></td>
+              </tr>
+              <tr class="border-t">
+                <td class="p-2 font-semibold">Main&nbsp;Points &amp; Evidence</td>
+                <td class="p-2">State each point clearly and back it up with credible research. Guide listeners with signposts like “First,” “Next,” and “Finally”.</td>
+                <td class="p-2 text-center"><input type="number" min="0" max="20" class="w-20 p-1 border rounded"></td>
+              </tr>
+              <tr class="border-t">
+                <td class="p-2 font-semibold">Transitions &amp; Flow</td>
+                <td class="p-2">Bridge your ideas with complete sentences. Vary transition phrases so your speech feels seamless and engaging.</td>
+                <td class="p-2 text-center"><input type="number" min="0" max="15" class="w-20 p-1 border rounded"></td>
+              </tr>
+              <tr class="border-t">
+                <td class="p-2 font-semibold">Conclusion &amp; Closer</td>
+                <td class="p-2">Summarise your main points, return to your opening or issue a challenge to your listeners. End with a memorable line.</td>
+                <td class="p-2 text-center"><input type="number" min="0" max="15" class="w-20 p-1 border rounded"></td>
+              </tr>
+              <tr class="border-t">
+                <td class="p-2 font-semibold">Delivery &amp; Engagement</td>
+                <td class="p-2">Maintain eye contact, use purposeful gestures, and vary your voice to capture attention.</td>
+                <td class="p-2 text-center"><input type="number" min="0" max="20" class="w-20 p-1 border rounded"></td>
+              </tr>
+              <tr class="border-t">
+                <td class="p-2 font-semibold">Effort &amp; Resilience</td>
+                <td class="p-2">Show that you prepared thoroughly and practiced repeatedly. Stay calm and positive when things go wrong.</td>
+                <td class="p-2 text-center"><input type="number" min="0" max="10" class="w-20 p-1 border rounded"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-3 text-sm text-gray-600">Total points: 100. These weights emphasize preparation, engagement, and perseverance. Adjust the scoring to suit your class’s priorities.</p>
+
+        <h3 class="text-xl font-semibold mt-6 mb-2">How to Use This Builder</h3>
+        <p class="mb-3">Follow these steps at your own pace. Each section builds on the one before it. Click around, explore, and remember that your voice is the heart of this project.</p>
+        <ol class="list-decimal ml-6 space-y-2">
+          <li><strong>My Story:</strong> Start by writing a personal connection to your topic. Use the writing prompt button if you need a spark.</li>
+          <li><strong>Research &amp; Sources:</strong> Log every article, book, or video you consult. The research prompt button offers search ideas and reminds you to diversify your sources.</li>
+          <li><strong>Outline Skeleton:</strong> Add your main points and subpoints. Keep them balanced and distinct so your audience can follow along.</li>
+          <li><strong>Fill in Details:</strong> Flesh out each section with paragraphs, evidence, and examples. If you’re stuck, click the suggestion button for ideas.</li>
+          <li><strong>Transitions &amp; Flow:</strong> Write sentences to bridge your ideas. Use the transition prompt button for sample phrases.</li>
+          <li><strong>Works Cited:</strong> Enter your sources in MLA format. Citation tips help you remember the rules.</li>
+          <li><strong>Practice &amp; Performance:</strong> Rehearse your speech in parts and as a whole. Track your practices, reflect on progress, and try the challenges. It’s normal to feel nervous; practice builds confidence.</li>
+          <li><strong>Evaluation &amp; Feedback:</strong> Use the rubric above to self‑assess or understand how you’ll be graded. Focus on effort and engagement more than perfection.</li>
+        </ol>
+        <p class="mt-3 text-sm text-gray-600">You’re not alone in this process. Each tool and prompt is designed to support you on your journey.</p>
+      </section>
+
+    </div>
+
+    <!-- JavaScript for interactivity -->
+    <script>
+      // Sample topics: research prompts, outline suggestions and facts
+      const topicIdeas = {
+        idea1: {
+          topic: "The intelligence of ravens",
+          facts: [
+            "Ravens can solve problems and use tools, comparable to some primates.",
+            "They communicate with gestures and call each other by name.",
+            "Ravens play a role in myths and folklore across many cultures."
+          ],
+          research: [
+            "Find studies on tool use in ravens and other corvids.",
+            "Research experiments showing problem solving abilities of ravens.",
+            "Explore cultural perceptions of ravens in mythology and folklore."
+          ],
+          outline: "1) Problem solving & tool use: experiments; comparisons to primates. 2) Social intelligence & communication: cooperation; mimicry & language. 3) Myths & cultural significance: raven symbolism; influence on human culture."
+        },
+        idea2: {
+          topic: "The critical importance of sleep",
+          facts: [
+            "Sleep helps regulate hormones, immune function and memory consolidation.",
+            "Most adults need around 7-8 hours of sleep for optimal health.",
+            "Chronic sleep deprivation is linked to obesity, diabetes and mental health issues."
+          ],
+          research: [
+            "Find academic articles about the health benefits of sleep.",
+            "Research the connection between sleep and academic/occupational performance.",
+            "Look into the consequences of chronic sleep deprivation on mental health."
+          ],
+          outline: "1) Physical and mental health benefits: immune system; brain function. 2) Impact of sleep on success: memory; decision making. 3) Strategies to improve sleep quality: sleep hygiene; lifestyle factors."
+        },
+        idea3: {
+          topic: "Seahorses and their contradictions",
+          facts: [
+            "Male seahorses carry the eggs and give birth.",
+            "Their bodies are covered in bony plates rather than scales.",
+            "Seahorses have been found in unexpected habitats beyond tropical waters."
+          ],
+          research: [
+            "Research seahorse reproductive roles and male pregnancy.",
+            "Find articles about the adaptive traits of seahorses, such as their exoskeleton and camouflage.",
+            "Investigate their habitat range and how climate change affects it."
+          ],
+          outline: "1) Unconventional reproductive roles: male pregnancy; mating behavior. 2) Physical traits and adaptations: armor-like skin; camouflage; head shape. 3) Habitat & distribution: typical & new habitats; environmental threats."
+        },
+        idea4: {
+          topic: "Pareidolia",
+          facts: [
+            "Pareidolia is the tendency to see images or patterns in random objects, like faces in clouds.",
+            "It may have evolved as a survival mechanism to quickly identify threats.",
+            "Artists and musicians often use pareidolia creatively in their work."
+          ],
+          research: [
+            "Investigate the neural mechanisms behind pareidolia.",
+            "Explore examples of pareidolia in art, religion, and popular culture.",
+            "Research how pareidolia affects perception and mental health."
+          ],
+          outline: "1) Definition and mechanism: brain processes; evolutionary reasons. 2) Cultural examples: religious icons; faces on Mars. 3) Psychological impacts: creativity; mental disorders."
+        },
+        idea5: {
+          topic: "Cultural identity: stereotypes, language & gatekeepers",
+          facts: [
+            "Cultural identity is shaped by language, traditions, beliefs and social interactions.",
+            "Stereotypes can simplify groups but also perpetuate prejudice.",
+            "Gatekeepers in communities influence who is included or excluded from cultural identity."
+          ],
+          research: [
+            "Look up studies on stereotypes and their impact on cultural identity.",
+            "Find research on the role of language in shaping identity.",
+            "Investigate how cultural gatekeepers influence group membership."
+          ],
+          outline: "1) Stereotypes and their effects: formation; internalization. 2) Language as identity marker: dialects; code-switching. 3) Cultural gatekeepers: elders & traditions; inclusion & exclusion."
+        },
+        idea6: {
+          topic: "Transformations of the White House",
+          facts: [
+            "The White House has undergone multiple renovations throughout its history.",
+            "Renovations often reflect changing technologies and political priorities.",
+            "Current construction projects can signal cultural and political shifts."
+          ],
+          research: [
+            "Find historical accounts of White House renovations.",
+            "Research the political contexts around major transformations of the White House.",
+            "Investigate the latest renovation projects during recent administrations."
+          ],
+          outline: "1) Historical renovations and their purposes: expansions; design changes. 2) Symbolism and political narratives: public reactions; media coverage. 3) Current and future renovations: recent projects; cost & controversies."
+        },
+        idea7: {
+          topic: "Nursing challenges and respect",
+          facts: [
+            "Nurses often face long hours, understaffing and high stress.",
+            "Public perception doesn’t always reflect the critical role nurses play.",
+            "The healthcare system impacts nurse workloads, compensation and job satisfaction."
+          ],
+          research: [
+            "Find research on workplace challenges faced by nurses.",
+            "Look up studies on public perception of nursing and respect for nurses.",
+            "Research issues in the healthcare system affecting nurses' workload and pay."
+          ],
+          outline: "1) Challenges faced by nurses: understaffing; burnout. 2) The thankless nature of the profession: societal views; respect & appreciation. 3) The role of the healthcare system: policies & reforms; pay & conditions."
+        },
+        idea8: {
+          topic: "Fashion and identity",
+          facts: [
+            "Fashion is a powerful form of self-expression and communication.",
+            "Trends reflect cultural values, social norms and historical events.",
+            "Clothing choices can influence how others perceive us and how we feel about ourselves."
+          ],
+          research: [
+            "Explore how fashion influences personal and cultural identity.",
+            "Research the history of fashion trends and their societal impacts.",
+            "Look up studies linking clothing choices to self-expression and psychology."
+          ],
+          outline: "1) Fashion as self-expression: personal identity; clothing as language. 2) Cultural and historical influences: socio-economic factors; gender & ethnicity. 3) Psychological impact: body image; confidence; group dynamics."
+        },
+        idea9: {
+          topic: "Attention span and focus",
+          facts: [
+            "Average human attention span has decreased in the digital age.",
+            "Constant notifications and multitasking can fragment focus.",
+            "Mindfulness and limiting screen time can help improve attention."
+          ],
+          research: [
+            "Find studies linking technology use to declining attention spans.",
+            "Research factors that affect focus and concentration.",
+            "Look up strategies to improve attention span, such as mindfulness."
+          ],
+          outline: "1) Role of technology & media: multitasking; social media usage. 2) Other causes of reduced attention: stress; sleep deprivation. 3) Ways to improve focus: mindfulness practices; time management."
+        },
+        idea10: {
+          topic: "Social media’s disconnect",
+          facts: [
+            "Social media can make us feel connected while increasing feelings of loneliness.",
+            "Comparing oneself to others online can harm self-esteem.",
+            "Developing real-life connections can mitigate social media’s negative effects."
+          ],
+          research: [
+            "Research studies on social media and loneliness or mental health.",
+            "Look up statistics about social media usage and feelings of connection.",
+            "Investigate ways to foster authentic connections in the digital era."
+          ],
+          outline: "1) The paradox of connectivity: superficial vs. deep connections; screen time vs. real time. 2) Psychological impact: loneliness; social comparison. 3) Strategies for healthier use: digital detox; building real-life communities."
+        },
+        idea11: {
+          topic: "1968 East LA walkouts",
+          facts: [
+            "Chicano high school students organized walkouts to protest unequal education in 1968.",
+            "The protests demanded bilingual education and equitable resources.",
+            "These walkouts galvanized the Chicano Civil Rights Movement."
+          ],
+          research: [
+            "Look up the history of the 1968 East LA walkouts and the Chicano movement.",
+            "Find personal stories of student participants and their demands.",
+            "Research the outcomes and legacy of the walkouts on education reform."
+          ],
+          outline: "1) Background & causes: educational inequities; rise of Chicano activism. 2) Events & key figures: students; teachers; activists. 3) Legacy & impact: policy changes; long-term effects on Latino education."
+        },
+        idea12: {
+          topic: "CTE (chronic traumatic encephalopathy)",
+          facts: [
+            "CTE is a degenerative brain disease linked to repeated head trauma.",
+            "Symptoms may include memory loss, depression, and cognitive decline.",
+            "Increased awareness has led to rule changes and safer practices in sports."
+          ],
+          research: [
+            "Look up the causes and symptoms of CTE.",
+            "Research the prevalence of CTE in different sports and levels.",
+            "Investigate prevention and awareness programs for CTE."
+          ],
+          outline: "1) What is CTE & how it develops: causes; pathology. 2) Impact on athletes & society: case studies; mental health & quality of life. 3) Prevention, awareness & research: rule changes; protective gear; research advancements."
+        },
+        idea13: {
+          topic: "Innovators of flight",
+          facts: [
+            "Early flight pioneers experimented with gliders and powered airplanes.",
+            "Modern flight relies on four aerodynamic forces: lift, weight, thrust, and drag.",
+            "Commercial air travel revolutionized global connectivity and the economy."
+          ],
+          research: [
+            "Research the pioneers of flight and their contributions (e.g., Wright brothers).",
+            "Look up the physics and engineering behind flight.",
+            "Investigate the history of flight safety and innovations."
+          ],
+          outline: "1) Early innovators & inventions: early attempts; Wright brothers. 2) Science of flight & engineering: aerodynamics; control systems. 3) Evolution & impact: commercial travel; safety; environmental issues."
+        },
+        idea14: {
+          topic: "Dragon Ball ZV2",
+          facts: [
+            "Dragon Ball Z has inspired generations with its themes of perseverance and friendship.",
+            "Power levels and transformations mirror the human desire to overcome challenges.",
+            "The series influenced anime and gaming culture worldwide."
+          ],
+          research: [
+            "Research the story and themes of Dragon Ball Z and its cultural impact.",
+            "Look up the concept of 'power levels' and training in DBZ.",
+            "Explore fan communities and the show’s influence on anime and gaming."
+          ],
+          outline: "1) DBZ's storyline & themes: hero's journey; friendship; perseverance. 2) Power-ups & transformations: significance of training; metaphors for personal growth. 3) Influence on culture & fandom: anime's mainstream popularity; merchandise."
+        },
+        idea15: {
+          topic: "Video game monetization",
+          facts: [
+            "Video games once relied mainly on upfront purchases; now subscriptions and microtransactions are common.",
+            "Controversies around loot boxes and pay-to-win models have sparked regulatory scrutiny.",
+            "Ethical debates center on fairness, addiction, and impact on player enjoyment."
+          ],
+          research: [
+            "Look up the evolution of video game business models (from cartridges to DLC & microtransactions).",
+            "Research controversies surrounding loot boxes & microtransactions.",
+            "Investigate the economic impact and ethics of monetization strategies."
+          ],
+          outline: "1) History of monetization: early pay-to-play; subscriptions. 2) Modern methods: microtransactions; loot boxes; DLC. 3) Ethics & impacts: regulation & laws; user backlash & fairness."
+        },
+        idea16: {
+          topic: "The platypus",
+          facts: [
+            "Platypuses are monotremes—mammals that lay eggs and nurse their young.",
+            "They have bills with electroreceptors to detect prey underwater.",
+            "Their unique combination of traits puzzled scientists for decades."
+          ],
+          research: [
+            "Research the unique biological features of the platypus.",
+            "Look up the evolutionary history of monotremes (egg-laying mammals).",
+            "Investigate their habitat and threats to their survival."
+          ],
+          outline: "1) Introduction & unusual features: bills; egg laying; venom. 2) Evolution & biology: monotreme characteristics; reproduction; sensory abilities. 3) Conservation & significance: habitat threats; conservation efforts."
+        },
+        idea17: {
+          topic: "Giraffes",
+          facts: [
+            "A giraffe’s heart must pump blood nearly 2 meters up to its brain.",
+            "Their long necks evolved from vertebra elongation rather than adding more bones.",
+            "Giraffes face threats from habitat loss and poaching."
+          ],
+          research: [
+            "Research giraffe physiology and their adaptations for surviving in savannas.",
+            "Look up their social structure and behaviors.",
+            "Investigate conservation efforts and threats to giraffes."
+          ],
+          outline: "1) Anatomy & physiology: long neck adaptation; cardiovascular system. 2) Behavior & social structures: herd dynamics; communication. 3) Conservation challenges: habitat loss; poaching; breeding programs."
+        },
+        idea18: {
+          topic: "Meningitis",
+          facts: [
+            "Meningitis is inflammation of the protective membranes covering the brain and spinal cord.",
+            "It can be caused by viruses, bacteria or fungi and can be life threatening.",
+            "Vaccines are available for some forms of meningitis."
+          ],
+          research: [
+            "Research causes and types of meningitis.",
+            "Look up symptoms, diagnosis, and treatment options.",
+            "Investigate prevention strategies, including vaccines."
+          ],
+          outline: "1) Understanding meningitis: types; symptoms; risk factors. 2) Treatment & recovery: diagnosis; medical interventions; after effects. 3) Prevention & awareness: vaccines; public health measures."
+        },
+        idea19: {
+          topic: "The First Amendment",
+          facts: [
+            "The First Amendment protects freedom of speech, press, assembly, religion, and petition.",
+            "It was adopted in 1791 as part of the Bill of Rights.",
+            "Court interpretations have evolved over time and shaped modern civil liberties."
+          ],
+          research: [
+            "Look up the history and drafting of the First Amendment.",
+            "Research landmark Supreme Court cases interpreting the First Amendment.",
+            "Investigate current debates on free speech and its limits."
+          ],
+          outline: "1) Origin & intent: historical context; Bill of Rights. 2) Key cases: free speech; press; religion. 3) Modern issues & challenges: hate speech; misinformation; digital platforms."
+        },
+        idea20: {
+          topic: "Elden Ring: Nightreign",
+          facts: [
+            "Elden Ring is an action RPG developed by FromSoftware in collaboration with George R.R. Martin.",
+            "Nightreign is an expansion exploring new regions and lore within the game’s universe.",
+            "The game’s world design encourages exploration and persistence."
+          ],
+          research: [
+            "Look up the plot and lore of Elden Ring and its expansions.",
+            "Research the game mechanics and design philosophy of FromSoftware.",
+            "Investigate the community and cultural impact of Elden Ring."
+          ],
+          outline: "1) Overview of the story & world: lore; Nightreign plot. 2) Gameplay mechanics & innovation: open world design; combat; difficulty. 3) Cultural impact & community: reviews & reception; modding & fan art."
+        },
+        idea21: {
+          topic: "Grey wolf and habitat",
+          facts: [
+            "Grey wolves play a key role in regulating ecosystems as apex predators.",
+            "Reintroduction programs have restored wolf populations in places like Yellowstone.",
+            "Human-wolf conflict remains a challenge for conservation."
+          ],
+          research: [
+            "Research the role of wolves in ecosystems and their trophic cascades.",
+            "Look up the history of wolf populations in Yellowstone and reintroduction stories.",
+            "Investigate habitat requirements and conservation efforts."
+          ],
+          outline: "1) Ecology & role of grey wolves: predator-prey dynamics; ecosystem balance. 2) History of extirpation & reintroduction: Yellowstone story; cultural attitudes. 3) Conservation & coexistence: threats; solutions; legal frameworks."
+        },
+        idea22: {
+          topic: "Human body decomposition and the five stages",
+          facts: [
+            "Human decomposition occurs in a series of stages: fresh, bloat, active decay, advanced decay, and dry remains.",
+            "Decomposition provides important clues for forensic investigations.",
+            "The process is influenced by environmental conditions and internal factors."
+          ],
+          research: [
+            "Look up the five stages of human decomposition.",
+            "Research the science behind decay and its forensic applications.",
+            "Investigate the role of coroners and morticians in understanding decomposition."
+          ],
+          outline: "1) Introduction & the decomposition process: overview of stages; timeline. 2) Stages in detail & biology: autolysis; bloat; active & advanced decay; dry remains. 3) Applications & broader context: forensics; cultural attitudes; environmental impacts."
+        }
+      };
+
+      // HTML elements
+      const topicIdeaSelect = document.getElementById('topicIdeaSelect');
+      const topicInput = document.getElementById('topicInput');
+      const tagline = document.getElementById('tagline');
+      const factList = document.getElementById('factList');
+      const researchSuggestions = document.getElementById('researchSuggestions');
+      const outlineHint = document.getElementById('outlineHint');
+      const outlineSuggestionsBtn = document.getElementById('outlineSuggestionBtn');
+      const outlineSuggestionDisplay = document.getElementById('outlineSuggestionDisplay');
+      const researchPromptBtn = document.getElementById('researchPromptBtn');
+      const researchPromptDisplay = document.getElementById('researchPromptDisplay');
+
+      // Default suggestions for topics not in our list
+      const defaultData = {
+        facts: [
+          "Every informative speech needs a clear topic and purpose.",
+          "Your audience will appreciate a personal connection and credible research.",
+          "Break your topic into three main sections for balance and clarity."
+        ],
+        research: [
+          "Identify three reputable sources about your topic.",
+          "Find a statistic or study to strengthen your argument.",
+          "Look for a story or case study to illustrate your point."
+        ],
+        outline: "1) Introduction & background. 2) Key concepts & evidence. 3) Implications & significance."
+      };
+
+      // Update suggestions when a student is selected
+      function updateContentForTopic(name) {
+        const data = topicIdeas[name] || defaultData;
+        // Update tagline
+        tagline.textContent = `Write, research, organize, and rehearse your ${data.topic || 'informative'} speech—all with personalized prompts, creative suggestions, and dynamic practice tools.`;
+        // Update fact list
+        factList.innerHTML = '';
+        data.facts.forEach(fact => {
+          const li = document.createElement('li');
+          li.textContent = fact;
+          factList.appendChild(li);
+        });
+        // Update research suggestions list
+        researchSuggestions.innerHTML = '';
+        data.research.forEach(item => {
+          const li = document.createElement('li');
+          li.textContent = item;
+          researchSuggestions.appendChild(li);
+        });
+        // Update outline hint with first part of outline suggestion
+        outlineHint.textContent = `Typical divisions for this topic might include: ${data.outline}`;
+        // Save current data for prompts
+        currentTopicData = data;
+      }
+
+      // Track currently selected student data for prompts
+      let currentTopicData = defaultData;
+
+      // Event listener for student selection
+      // Fill the sample topic list (topics only, no names)
+      Object.keys(topicIdeas).forEach(k => {
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = topicIdeas[k].topic;
+        topicIdeaSelect.appendChild(opt);
+      });
+      topicIdeaSelect.addEventListener('change', (e) => {
+        const key = e.target.value;
+        updateContentForTopic(key);
+        if (key && !topicInput.value.trim()) topicInput.value = topicIdeas[key].topic;
+      });
+
+      // Story prompts – generic prompts applicable to any topic
+      const storyPrompts = [
+        "Describe a personal experience that sparked your interest in this topic.",
+        "Share a story of when this topic impacted you or someone you know.",
+        "Imagine explaining this topic to a younger sibling; how would you connect it to their life?",
+        "Write about how your perspective on this topic has changed over time.",
+        "Tell us why you believe this topic deserves more attention."
+      ];
+      document.getElementById('storyPromptBtn').addEventListener('click', () => {
+        const index = Math.floor(Math.random() * storyPrompts.length);
+        document.getElementById('storyPromptDisplay').textContent = storyPrompts[index];
+      });
+
+      // Research prompts – use current student’s research ideas
+      researchPromptBtn.addEventListener('click', () => {
+        const list = currentTopicData.research || defaultData.research;
+        const idx = Math.floor(Math.random() * list.length);
+        researchPromptDisplay.textContent = list[idx];
+      });
+
+      // Outline suggestions
+      outlineSuggestionBtn.addEventListener('click', () => {
+        outlineSuggestionDisplay.textContent = currentTopicData.outline || defaultData.outline;
+      });
+
+      // Step navigation and progress bar
+      const stepButtons = document.querySelectorAll('.step-btn');
+      const stepSections = document.querySelectorAll('.step-content');
+      const progressBar = document.getElementById('progressBar');
+      const progressText = document.getElementById('progressText');
+      function updateProgress(step) {
+        const total = stepSections.length;
+        const percent = ((step - 1) / (total - 1)) * 100;
+        progressBar.style.width = percent + '%';
+        progressText.textContent = `${step} / ${total}`;
+      }
+      function showStep(step) {
+        stepSections.forEach((section, index) => section.classList.toggle('active', index === step - 1));
+        stepButtons.forEach((btn, index) => {
+          if (index === step - 1) {
+            btn.classList.remove('bg-gray-100', 'text-gray-700');
+            btn.classList.add('bg-purple-100', 'text-purple-700');
+          } else {
+            btn.classList.add('bg-gray-100', 'text-gray-700');
+            btn.classList.remove('bg-purple-100', 'text-purple-700');
+          }
+        });
+        updateProgress(step);
+        // Build dynamic sections
+        if (step === 4) buildDetails();
+        if (step === 5) buildTransitions();
+      }
+      stepButtons.forEach(button => {
+        button.addEventListener('click', () => {
+          const step = parseInt(button.dataset.step);
+          showStep(step);
+        });
+      });
+      showStep(1);
+
+      // Research input handling
+      const sourcesContainer = document.getElementById('sources');
+      const addSourceBtn = document.getElementById('addSourceBtn');
+      function createSourceInput() {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `
+          <input type="text" placeholder="Source (Author, Title, URL, Notes)" aria-label="Source (Author, Title, URL, Notes)" class="w-full p-2 border rounded" />
+          <button type="button" class="bg-red-500 text-white px-2 py-1 rounded" aria-label="Remove this entry">✕</button>
+        `;
+        div.querySelector('button').addEventListener('click', () => div.remove());
+        return div;
+      }
+      addSourceBtn.addEventListener('click', () => {
+        sourcesContainer.appendChild(createSourceInput());
+      });
+
+      // Outline builder
+      const outlineContainer = document.getElementById('outline');
+      const addSectionBtn = document.getElementById('addSectionBtn');
+      function addMainPoint() {
+        const sectionDiv = document.createElement('div');
+        sectionDiv.className = 'border p-3 rounded mb-3 bg-gray-100';
+        sectionDiv.innerHTML = `
+          <input type="text" placeholder="Main point title" aria-label="Main point title" class="w-full mb-2 p-2 border rounded" />
+          <div class="subpoints"></div>
+          <button class="addSubpoint bg-purple-500 text-white py-1 px-3 rounded">Add Subpoint</button>
+        `;
+        const subpointsDiv = sectionDiv.querySelector('.subpoints');
+        const addSubpointBtn = sectionDiv.querySelector('.addSubpoint');
+        addSubpointBtn.addEventListener('click', () => {
+          const sp = document.createElement('div');
+          sp.className = 'flex items-center mb-1';
+          sp.innerHTML = `
+            <input type="text" placeholder="Subpoint" aria-label="Subpoint" class="w-full p-2 border rounded" />
+            <button type="button" class="bg-red-500 text-white ml-2 px-2 py-1 rounded" aria-label="Remove this subpoint">✕</button>
+          `;
+          sp.querySelector('button').addEventListener('click', () => sp.remove());
+          subpointsDiv.appendChild(sp);
+        });
+        outlineContainer.appendChild(sectionDiv);
+      }
+      addSectionBtn.addEventListener('click', addMainPoint);
+
+      // Build details based on outline
+      const detailsContainer = document.getElementById('details');
+      const detailDrafts = [];
+      const transitionDrafts = [];
+      function buildDetails() {
+        detailsContainer.innerHTML = '';
+        const sections = outlineContainer.querySelectorAll(':scope > div > input[type="text"]');
+        sections.forEach((sectionInput, index) => {
+          const title = sectionInput.value || `Section ${index + 1}`;
+          const detailDiv = document.createElement('div');
+          detailDiv.className = 'border p-4 rounded bg-white shadow';
+          const suggestionsByType = {
+            history: [
+              "Describe the origins and early development of your topic.",
+              "Explain why this topic emerged when it did.",
+              "Include anecdotes or examples from the past."
+            ],
+            mechanism: [
+              "Explain how it works or functions.",
+              "Break down the process into simple steps.",
+              "Use an analogy to help the audience understand the concept."
+            ],
+            impact: [
+              "Discuss who is affected and how.",
+              "Explain why this topic matters today.",
+              "Connect the impact to your personal story."
+            ],
+            default: [
+              "Identify key facts your audience needs to know.",
+              "Connect this section back to your thesis.",
+              "Add a statistic or quote to strengthen your point."
+            ]
+          };
+          let key = 'default';
+          const lowerTitle = title.toLowerCase();
+          if (lowerTitle.includes('history') || lowerTitle.includes('invention')) key = 'history';
+          else if (lowerTitle.includes('how') || lowerTitle.includes('mechanism')) key = 'mechanism';
+          else if (lowerTitle.includes('impact') || lowerTitle.includes('legacy')) key = 'impact';
+          const suggestionList = suggestionsByType[key];
+          detailDiv.innerHTML = `
+            <h3 class="text-lg font-semibold mb-2"></h3>
+            <textarea class="w-full h-24 p-2 border rounded"></textarea>
+            <button class="suggestBtn mt-2 py-1 px-3 bg-purple-300 text-purple-800 rounded">Generate Suggestion</button>
+            <p class="suggestDisplay mt-1 italic text-gray-700" aria-live="polite"></p>
+          `;
+          detailDiv.querySelector('h3').textContent = title;
+          const detailText = detailDiv.querySelector('textarea');
+          detailText.placeholder = `Write your content for ${title}...`;
+          detailText.setAttribute('aria-label', `Details for ${title}`);
+          detailText.value = detailDrafts[index] || '';
+          detailText.addEventListener('input', () => { detailDrafts[index] = detailText.value; });
+          detailDiv.querySelector('.suggestBtn').addEventListener('click', () => {
+            const idx = Math.floor(Math.random() * suggestionList.length);
+            detailDiv.querySelector('.suggestDisplay').textContent = suggestionList[idx];
+          });
+          detailsContainer.appendChild(detailDiv);
+        });
+      }
+
+      // Build transitions based on outline
+      const transitionsContainer = document.getElementById('transitions');
+      const transitionPromptBtn = document.getElementById('transitionPromptBtn');
+      const transitionPromptDisplay = document.getElementById('transitionPromptDisplay');
+      const transitionPrompts = [
+        "Now that we’ve covered the origins, let's explore how it works.",
+        "Having decoded the process, it’s time to see its impact on the world.",
+        "We’ve looked at the facts—next, let’s discuss why this matters to us.",
+        "To wrap up, let’s reflect on how this topic shapes our future.",
+        "Now that we’ve discussed the impact, let's conclude with a personal reflection."
+      ];
+      transitionPromptBtn.addEventListener('click', () => {
+        const idp = Math.floor(Math.random() * transitionPrompts.length);
+        transitionPromptDisplay.textContent = transitionPrompts[idp];
+      });
+      function buildTransitions() {
+        transitionsContainer.innerHTML = '';
+        const sectionTitles = outlineContainer.querySelectorAll(':scope > div > input[type="text"]');
+        sectionTitles.forEach((inputEl, idx) => {
+          if (idx < sectionTitles.length - 1) {
+            const transitionDiv = document.createElement('div');
+            transitionDiv.className = 'border p-4 rounded bg-white shadow';
+            const from = inputEl.value || `Section ${idx + 1}`;
+            const to = sectionTitles[idx + 1].value || `Section ${idx + 2}`;
+            transitionDiv.innerHTML = `
+              <h3 class="text-lg font-semibold mb-2"></h3>
+              <textarea class="w-full h-16 p-2 border rounded" placeholder="Write your transition here..."></textarea>
+            `;
+            const label = `Transition from “${from}” to “${to}”`;
+            transitionDiv.querySelector('h3').textContent = label;
+            const tText = transitionDiv.querySelector('textarea');
+            tText.setAttribute('aria-label', label);
+            tText.value = transitionDrafts[idx] || '';
+            tText.addEventListener('input', () => { transitionDrafts[idx] = tText.value; });
+            transitionsContainer.appendChild(transitionDiv);
+          }
+        });
+      }
+
+      // Works Cited – dynamic citation entries and tips
+      const citationsContainer = document.getElementById('citations');
+      const addCitationBtn = document.getElementById('addCitationBtn');
+      const citationTipBtn = document.getElementById('citationTipBtn');
+      const citationTipDisplay = document.getElementById('citationTipDisplay');
+      function addCitationRow() {
+        const row = document.createElement('div');
+        row.className = 'flex items-center space-x-2';
+        row.innerHTML = `
+          <input type="text" placeholder="Author" aria-label="Author" class="w-1/4 p-2 border rounded" />
+          <input type="text" placeholder="Title" aria-label="Title" class="w-1/4 p-2 border rounded" />
+          <input type="text" placeholder="Date" aria-label="Date" class="w-1/4 p-2 border rounded" />
+          <input type="text" placeholder="URL" aria-label="URL" class="w-1/4 p-2 border rounded" />
+          <button type="button" class="bg-red-500 text-white px-2 py-1 rounded" aria-label="Remove this entry">✕</button>
+        `;
+        row.querySelector('button').addEventListener('click', () => row.remove());
+        citationsContainer.appendChild(row);
+      }
+      addCitationBtn.addEventListener('click', addCitationRow);
+      const citationTips = [
+        "Remember to alphabetize your entries by the author’s last name.",
+        "If a source has no author, start with the title.",
+        "Use the format: Author. Title. Website. Date Published. URL.",
+        "Include an access date for online sources if the date isn’t obvious.",
+        "List the author’s full first and last name in MLA style."
+      ];
+      citationTipBtn.addEventListener('click', () => {
+        const idt = Math.floor(Math.random() * citationTips.length);
+        citationTipDisplay.textContent = citationTips[idt];
+      });
+
+      // Practice & Performance interactions
+      const practiceBtn = document.getElementById('practiceBtn');
+      const practiceCountEl = document.getElementById('practiceCount');
+      const practiceBar = document.getElementById('practiceBar');
+      const challengeBtn = document.getElementById('challengeBtn');
+      const challengeDisplay = document.getElementById('challengeDisplay');
+      const starsContainer = document.getElementById('stars');
+      const reflectionsContainer = document.getElementById('reflections');
+      let practiceCount = 0;
+      // Initialize stars (10 for more practice sessions)
+      for (let i = 0; i < 10; i++) {
+        const star = document.createElement('span');
+        star.className = 'star';
+        star.textContent = '☆';
+        starsContainer.appendChild(star);
+      }
+      practiceBtn.addEventListener('click', () => {
+        if (practiceCount < 10) {
+          practiceCount++;
+          practiceCountEl.textContent = practiceCount;
+          practiceBar.style.width = (practiceCount / 10) * 100 + '%';
+          // Light up a star
+          const star = starsContainer.children[practiceCount - 1];
+          star.textContent = '★';
+          star.classList.add('active');
+          // Add a reflection area
+          const reflectionDiv = document.createElement('div');
+          reflectionDiv.className = 'border p-2 rounded bg-gray-100';
+          reflectionDiv.innerHTML = `
+            <label class="text-sm font-semibold">Reflection ${practiceCount}:</label>
+            <textarea class="w-full p-2 border rounded mt-1" aria-label="Reflection ${practiceCount}: what did you improve and what needs work?" placeholder="What did you improve? What needs work?"></textarea>
+            <div class="flex items-center mt-1 space-x-2 text-xs text-gray-600">
+              <label><input type="checkbox"> Clear transitions</label>
+              <label><input type="checkbox"> Eye contact</label>
+              <label><input type="checkbox"> Gestures</label>
+              <label><input type="checkbox"> Vocal variety</label>
+            </div>
+          `;
+          reflectionsContainer.appendChild(reflectionDiv);
+          if (practiceCount === 10) {
+            practiceBtn.disabled = true;
+            practiceBtn.textContent = 'Practice Complete!';
+            practiceBtn.classList.add('bg-gray-400', 'cursor-not-allowed');
+          }
+        }
+      });
+      // Practice challenges
+      const practiceChallenges = [
+        "Speak your introduction with your eyes closed to focus on your tone.",
+        "Use a mirror and practice gestures while explaining a main point.",
+        "Perform your speech standing up and practice moving naturally.",
+        "Time yourself to ensure your speech fits within the 5–10 minute window.",
+        "Smile when you speak about your most passionate point to convey enthusiasm."
+      ];
+      challengeBtn.addEventListener('click', () => {
+        const idx = Math.floor(Math.random() * practiceChallenges.length);
+        challengeDisplay.textContent = practiceChallenges[idx];
+      });
+      // Confidence meter
+      const confidenceInput = document.getElementById('confidenceInput');
+      const setConfidenceBtn = document.getElementById('setConfidenceBtn');
+      const confidenceDisplay = document.getElementById('confidenceDisplay');
+      setConfidenceBtn.addEventListener('click', () => {
+        const value = parseInt(confidenceInput.value);
+        if (!isNaN(value) && value >= 1 && value <= 10) {
+          confidenceDisplay.textContent = `Current confidence: ${value}/10`;
+        } else {
+          confidenceDisplay.textContent = 'Please enter a number between 1 and 10.';
+        }
+      });
+      // Breathing exercise
+      const breathingBtn = document.getElementById('breathingBtn');
+      const breathingDisplay = document.getElementById('breathingDisplay');
+      breathingBtn.addEventListener('click', () => {
+        breathingDisplay.textContent = 'Inhale...';
+        setTimeout(() => { breathingDisplay.textContent = 'Hold...'; }, 4000);
+        setTimeout(() => { breathingDisplay.textContent = 'Exhale...'; }, 8000);
+        setTimeout(() => { breathingDisplay.textContent = ''; }, 12000);
+      });
+
+      // Segment practice functionality
+      const segmentCounts = { hook: 0, main1: 0, main2: 0, main3: 0, transition: 0, conclusion: 0 };
+      const segmentTips = {
+        hook: [
+          "Begin with a vivid description or question to engage listeners.",
+          "Share a personal story or experience related to your topic.",
+          "Pose a provocative question or state a surprising fact.",
+          "Explain your interest and its relevance to the audience."
+        ],
+        main: [
+          "State your point clearly and support it with evidence, but avoid overwhelming details.",
+          "Use signposts like 'First,' 'Next,' and 'Finally'.",
+          "Connect each subpoint back to your thesis and illustrate with examples."
+        ],
+        transition: [
+          "Use a full sentence to bridge between points.",
+          "Keep your connective focused on moving between ideas.",
+          "Vary your transitions so you don’t repeat the same phrase.",
+          "Use signposts like 'First,' 'Second,' 'Third' or phrases like 'Now that we’ve covered…'."
+        ],
+        conclusion: [
+          "Summarise your main points and refocus the audience on your thesis.",
+          "Create closure with a memorable statement or return to your opening.",
+          "End with a challenge or look toward the future."
+        ]
+      };
+      const segmentSelect = document.getElementById('segmentSelect');
+      const segmentPracticeBtn = document.getElementById('segmentPracticeBtn');
+      const segmentProgressEl = document.getElementById('segmentProgress');
+      function updateSegmentProgress() {
+        segmentProgressEl.innerHTML = '';
+        const labels = [
+          { key: 'hook', label: 'Introduction' },
+          { key: 'main1', label: 'Main Point 1' },
+          { key: 'main2', label: 'Main Point 2' },
+          { key: 'main3', label: 'Main Point 3' },
+          { key: 'transition', label: 'Transitions' },
+          { key: 'conclusion', label: 'Conclusion' }
+        ];
+        labels.forEach(seg => {
+          const div = document.createElement('div');
+          div.className = 'flex items-center space-x-2 text-sm';
+          const count = segmentCounts[seg.key];
+          div.innerHTML = `<span class="font-semibold">${seg.label}:</span> <span>${count} practice${count === 1 ? '' : 's'}</span>`;
+          segmentProgressEl.appendChild(div);
+        });
+      }
+      updateSegmentProgress();
+      segmentPracticeBtn.addEventListener('click', () => {
+        const selected = segmentSelect.value;
+        if (segmentCounts[selected] !== undefined) {
+          segmentCounts[selected]++;
+        }
+        updateSegmentProgress();
+        let tipArray;
+        if (selected.startsWith('main')) {
+          tipArray = segmentTips.main;
+        } else {
+          tipArray = segmentTips[selected];
+        }
+        if (tipArray && tipArray.length > 0) {
+          const idx = Math.floor(Math.random() * tipArray.length);
+          document.getElementById('segmentTipDisplay').textContent = tipArray[idx];
+        }
+      });
+    </script>
+
+    <script>
+      // ------------------------------------------------------------------
+      // Autosave, restore, print and export.
+      // Work is saved only in this browser (localStorage). Nothing is sent
+      // to a server.
+      // ------------------------------------------------------------------
+      const STORE_KEY = 'informativeSpeechBuilder.v1';
+      let currentStep = 1;
+      let restoring = false;
+
+      const _showStep = showStep;
+      showStep = function (step) {
+        currentStep = step;
+        _showStep(step);
+        stepButtons.forEach((btn, i) => {
+          btn.setAttribute('aria-controls', 'step' + (i + 1));
+          if (i === step - 1) btn.setAttribute('aria-current', 'step'); else btn.removeAttribute('aria-current');
+        });
+        const track = document.getElementById('progressTrack');
+        if (track) track.setAttribute('aria-valuenow', String(step));
+        scheduleSave();
+      };
+
+      function storage() {
+        try { const t = '__t'; localStorage.setItem(t, t); localStorage.removeItem(t); return localStorage; }
+        catch (e) { return null; }
+      }
+
+      function rubricInputs() { return Array.from(document.querySelectorAll('#step8 tbody input[type="number"]')); }
+
+      function collectState() {
+        const outline = Array.from(outlineContainer.children).map(sec => ({
+          title: (sec.querySelector(':scope > input[type="text"]') || {}).value || '',
+          subs: Array.from(sec.querySelectorAll('.subpoints input[type="text"]')).map(i => i.value)
+        }));
+        return {
+          v: 1,
+          savedAt: new Date().toISOString(),
+          step: currentStep,
+          topic: topicInput.value,
+          idea: topicIdeaSelect.value,
+          story: document.getElementById('storyInput').value,
+          sources: Array.from(sourcesContainer.querySelectorAll('input')).map(i => i.value),
+          outline,
+          details: detailDrafts.slice(),
+          transitions: transitionDrafts.slice(),
+          citations: Array.from(citationsContainer.children).map(row =>
+            Array.from(row.querySelectorAll('input')).map(i => i.value)),
+          practiceCount,
+          reflections: Array.from(reflectionsContainer.children).map(r => ({
+            text: (r.querySelector('textarea') || {}).value || '',
+            checks: Array.from(r.querySelectorAll('input[type="checkbox"]')).map(c => c.checked)
+          })),
+          confidence: confidenceInput.value,
+          segments: Object.assign({}, segmentCounts),
+          rubric: rubricInputs().map(i => i.value)
+        };
+      }
+
+      function applyState(st) {
+        restoring = true;
+        try {
+          topicInput.value = st.topic || '';
+          if (st.idea && topicIdeas[st.idea]) { topicIdeaSelect.value = st.idea; updateContentForTopic(st.idea); }
+          document.getElementById('storyInput').value = st.story || '';
+          (st.sources || []).forEach(v => { const el = createSourceInput(); sourcesContainer.appendChild(el); el.querySelector('input').value = v; });
+          (st.outline || []).forEach(sec => {
+            addMainPoint();
+            const div = outlineContainer.lastElementChild;
+            div.querySelector(':scope > input[type="text"]').value = sec.title || '';
+            (sec.subs || []).forEach(v => {
+              div.querySelector('.addSubpoint').click();
+              const inputs = div.querySelectorAll('.subpoints input[type="text"]');
+              inputs[inputs.length - 1].value = v;
+            });
+          });
+          (st.details || []).forEach((v, i) => { detailDrafts[i] = v; });
+          (st.transitions || []).forEach((v, i) => { transitionDrafts[i] = v; });
+          (st.citations || []).forEach(vals => {
+            addCitationRow();
+            const inputs = citationsContainer.lastElementChild.querySelectorAll('input');
+            vals.forEach((v, i) => { if (inputs[i]) inputs[i].value = v; });
+          });
+          for (let i = 0; i < (st.practiceCount || 0); i++) practiceBtn.click();
+          (st.reflections || []).forEach((r, i) => {
+            const box = reflectionsContainer.children[i];
+            if (!box) return;
+            box.querySelector('textarea').value = r.text || '';
+            box.querySelectorAll('input[type="checkbox"]').forEach((c, j) => { c.checked = !!(r.checks || [])[j]; });
+          });
+          if (st.confidence) { confidenceInput.value = st.confidence; setConfidenceBtn.click(); }
+          Object.keys(st.segments || {}).forEach(k => { if (k in segmentCounts) segmentCounts[k] = st.segments[k]; });
+          updateSegmentProgress();
+          rubricInputs().forEach((inp, i) => { inp.value = (st.rubric || [])[i] || ''; });
+          updateRubricTotal();
+          showStep(st.step || 1);
+        } finally {
+          restoring = false;
+        }
+      }
+
+      let saveTimer = null;
+      function scheduleSave() {
+        if (restoring) return;
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => { saveTimer = null; saveNow(); }, 400);
+      }
+      function saveNow() {
+        const store = storage();
+        const status = document.getElementById('saveStatus');
+        if (!store) { status.textContent = 'Autosave is off in this browser. Use Download to keep your work.'; return; }
+        try {
+          store.setItem(STORE_KEY, JSON.stringify(collectState()));
+          const t = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          status.textContent = `Saved in this browser at ${t}.`;
+        } catch (e) {
+          status.textContent = 'Could not save. Use Download to keep your work.';
+        }
+      }
+      // Flush any pending save when the page is hidden or closed
+      let resetting = false;
+      function flushSave() {
+        if (resetting || restoring || !saveTimer) return;
+        clearTimeout(saveTimer);
+        saveTimer = null;
+        saveNow();
+      }
+      window.addEventListener('pagehide', flushSave);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
+      document.addEventListener('input', scheduleSave);
+      document.addEventListener('change', scheduleSave);
+      document.addEventListener('click', e => { if (e.target.closest('button')) scheduleSave(); });
+
+      // Live rubric total
+      const rubricTotal = document.createElement('p');
+      rubricTotal.className = 'mt-2 font-semibold';
+      rubricTotal.setAttribute('aria-live', 'polite');
+      const rubricTable = document.querySelector('#step8 table');
+      if (rubricTable) rubricTable.parentElement.after(rubricTotal);
+      function updateRubricTotal() {
+        const sum = rubricInputs().reduce((a, i) => a + (parseFloat(i.value) || 0), 0);
+        rubricTotal.textContent = `Your self-assessment total: ${sum} / 100`;
+      }
+      rubricInputs().forEach(inp => {
+        const row = inp.closest('tr');
+        const name = row ? row.querySelector('td').textContent.trim() : 'Score';
+        inp.setAttribute('aria-label', `${name} score, out of ${inp.max}`);
+        inp.addEventListener('input', updateRubricTotal);
+      });
+      updateRubricTotal();
+
+      // Announce prompt and tip text to screen readers
+      document.querySelectorAll('[id$="Display"]').forEach(el => el.setAttribute('aria-live', 'polite'));
+
+      const CHECK_NAMES = ['Clear transitions', 'Eye contact', 'Gestures', 'Vocal variety'];
+      const SEGMENT_NAMES = { hook: 'Introduction', main1: 'Main Point 1', main2: 'Main Point 2', main3: 'Main Point 3', transition: 'Transitions', conclusion: 'Conclusion' };
+      function practiceLines(st) {
+        const out = [];
+        st.reflections.forEach((r, i) => {
+          const checked = CHECK_NAMES.filter((_, j) => r.checks[j]);
+          out.push(`Reflection ${i + 1}: ${r.text || '(blank)'}${checked.length ? ' [Worked on: ' + checked.join(', ') + ']' : ''}`);
+        });
+        const segs = Object.keys(SEGMENT_NAMES).map(k => `${SEGMENT_NAMES[k]} ${st.segments[k] || 0}`);
+        out.push('Segment practice: ' + segs.join(', '));
+        return out;
+      }
+      function rubricLines(st) {
+        const rows = Array.from(document.querySelectorAll('#step8 tbody tr'));
+        const out = rows.map((row, i) => {
+          const inp = row.querySelector('input');
+          return `${row.querySelector('td').textContent.trim()}: ${st.rubric[i] || '-'} / ${inp ? inp.max : ''}`;
+        });
+        const sum = st.rubric.reduce((a, v) => a + (parseFloat(v) || 0), 0);
+        out.push(`Total: ${sum} / 100`);
+        return out;
+      }
+
+      // Plain-text summary used by Download and Print
+      function summarize() {
+        const st = collectState();
+        const titles = st.outline.map((s, i) => s.title || `Section ${i + 1}`);
+        const lines = [];
+        lines.push('INFORMATIVE SPEECH');
+        lines.push('Topic: ' + (st.topic || '(not entered yet)'));
+        lines.push('');
+        lines.push('MY STORY'); lines.push(st.story || '(blank)'); lines.push('');
+        lines.push('OUTLINE');
+        st.outline.forEach((s, i) => {
+          lines.push(`${i + 1}. ${titles[i]}`);
+          s.subs.filter(Boolean).forEach((sp, j) => lines.push(`   ${String.fromCharCode(97 + j)}. ${sp}`));
+        });
+        lines.push('');
+        lines.push('DETAILS');
+        titles.forEach((t, i) => { lines.push(t); lines.push(st.details[i] || '(blank)'); lines.push(''); });
+        lines.push('TRANSITIONS');
+        titles.slice(0, -1).forEach((t, i) => lines.push(`${t} -> ${titles[i + 1]}: ${st.transitions[i] || '(blank)'}`));
+        lines.push('');
+        lines.push('RESEARCH NOTES');
+        st.sources.filter(Boolean).forEach(v => lines.push('- ' + v));
+        lines.push('');
+        lines.push('WORKS CITED');
+        st.citations
+          .filter(c => c.some(Boolean))
+          .map(([a, t, d, u]) => [a, t ? `"${t}."` : '', d, u].filter(Boolean).join(' ').replace(/\s+/g, ' '))
+          .sort((x, y) => x.localeCompare(y))
+          .forEach(c => lines.push(c));
+        lines.push('');
+        lines.push(`PRACTICE: ${st.practiceCount} full run-throughs logged. Confidence: ${st.confidence || '-'} / 10`);
+        practiceLines(st).forEach(l => lines.push(l));
+        lines.push('');
+        lines.push('SELF-ASSESSMENT');
+        rubricLines(st).forEach(l => lines.push(l));
+        return { st, titles, text: lines.join('\n') };
+      }
+
+      document.getElementById('downloadBtn').addEventListener('click', () => {
+        const { st, text } = summarize();
+        const blob = new Blob([text], { type: 'text/plain' });
+        const a = document.createElement('a');
+        const slug = (st.topic || 'speech').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'speech';
+        a.href = URL.createObjectURL(blob);
+        a.download = `informative-speech-${slug}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+      });
+
+      function buildPrintView() {
+        const { st, titles } = summarize();
+        const pv = document.getElementById('printView');
+        pv.innerHTML = '';
+        const add = (tag, text, cls) => { const el = document.createElement(tag); el.textContent = text; if (cls) el.className = cls; pv.appendChild(el); return el; };
+        add('h1', 'Informative Speech: ' + (st.topic || 'Untitled'));
+        add('h2', 'My Story'); add('p', st.story || '');
+        add('h2', 'Outline');
+        const ol = add('ol', '');
+        st.outline.forEach((s, i) => {
+          const li = document.createElement('li'); li.textContent = titles[i];
+          const subs = s.subs.filter(Boolean);
+          if (subs.length) { const ul = document.createElement('ul'); subs.forEach(v => { const x = document.createElement('li'); x.textContent = v; ul.appendChild(x); }); li.appendChild(ul); }
+          ol.appendChild(li);
+        });
+        add('h2', 'Details');
+        titles.forEach((t, i) => { add('p', t).style.fontWeight = 'bold'; add('p', st.details[i] || ''); });
+        add('h2', 'Transitions');
+        titles.slice(0, -1).forEach((t, i) => add('p', `${t} → ${titles[i + 1]}: ${st.transitions[i] || ''}`));
+        add('h2', 'Works Cited');
+        st.citations.filter(c => c.some(Boolean))
+          .map(([a, t, d, u]) => [a, t ? `"${t}."` : '', d, u].filter(Boolean).join(' '))
+          .sort((x, y) => x.localeCompare(y))
+          .forEach(c => add('p', c, 'cite'));
+        add('h2', 'Practice');
+        add('p', `${st.practiceCount} full run-throughs logged. Confidence: ${st.confidence || '-'} / 10`);
+        practiceLines(st).forEach(l => add('p', l));
+        add('h2', 'Self-Assessment');
+        rubricLines(st).forEach(l => add('p', l));
+      }
+      window.addEventListener('beforeprint', buildPrintView);
+      document.getElementById('printBtn').addEventListener('click', () => { buildPrintView(); window.print(); });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        if (!window.confirm('Start over? This clears everything saved in this browser for the speech builder.')) return;
+        resetting = true;
+        clearTimeout(saveTimer);
+        saveTimer = null;
+        const store = storage();
+        if (store) store.removeItem(STORE_KEY);
+        location.reload();
+      });
+
+      // Restore saved work on load
+      (function restore() {
+        const store = storage();
+        if (!store) { saveNow(); return; }
+        const raw = store.getItem(STORE_KEY);
+        if (!raw) { showStep(1); return; }
+        try {
+          const st = JSON.parse(raw);
+          applyState(st);
+          const when = st.savedAt ? new Date(st.savedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '';
+          document.getElementById('saveStatus').textContent = `Welcome back. Restored your work${when ? ' from ' + when : ''}.`;
+        } catch (e) {
+          document.getElementById('saveStatus').textContent = 'Saved work could not be read, so the builder started fresh.';
+        }
+      })();
+    </script>
+  </body>
+</html>
